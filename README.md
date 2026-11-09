@@ -1,59 +1,203 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Fitly — Sistema de Gestão de Academia
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicação web em Laravel 12 para gerenciar uma academia: cadastro de alunos e planos, painel com métricas, autenticação com níveis de acesso (admin e aluno) e geração de ficha do aluno em PDF.
+_____________________________________________________________________________________________________________________________________________________________________
+FUNCIONALIDADES
+Autenticação: login, cadastro de usuário e logout, com opção "lembrar-me".
+Dashboard: total de alunos, planos (total e ativos) e, para admins, total de usuários e de administradores.
+CRUD de Planos: nome, descrição, preço, duração em dias e status (ativo/inativo).
+Não é possível excluir um plano que possui alunos vinculados.
+CRUD de Alunos: nome, e-mail (único), telefone, data de nascimento, objetivo e plano.
+Exclusão lógica (soft delete).
+Apenas planos ativos aparecem no cadastro (na edição, o plano atual do aluno é mantido na lista).
+Ficha do aluno em PDF (barryvdh/laravel-dompdf), disponível para download.
+Autorização com Gates e Policies (admin x aluno).
+IDs criptografados nas URLs de alunos, evitando expor o ID sequencial do banco.
+Validação com mensagens em português.
+_____________________________________________________________________________________________________________________________________________________________________
+TECNOLOGIAS
+Camada Tecnologia
+Backend PHP 8.2+, Laravel 12
+Frontend Blade, Bootstrap 5.3, Bootstrap Icons
+Build Vite 7 + laravel-vite-plugin
+Banco SQLite (padrão), configurável para MySQL etc.
+PDF barryvdh/laravel-dompdf ^3.1
+Autorização Gates e Policies nativos do Laravel (veja detalhes abaixo)
+Testes PHPUnit 11
+_____________________________________________________________________________________________________________________________________________________________________
+SOBRE GATES E POLICIES
 
-## About Laravel
+Gates são usados para regras gerais, como admin e ver-metricas-usuarios.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Policies são AlunoPolicy e PlanoPolicy.
+Nos controllers, a verificação é feita com $this->authorize(...); nas views, com @can; e no dashboard, com Gate::allows(...).
+_____________________________________________________________________________________________________________________________________________________________________
+REQUISITOS
+PHP 8.2
+Composer
+Node e npm
+_____________________________________________________________________________________________________________________________________________________________________
+COMO EXECUTAR
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. Instale as dependências do PHP:
+composer install
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Também é possível usar composer update.A diferença é que o composer install instala as versões exatas do composer.lock, enquanto o composer update ignora o lock, baixa as versões mais recentes permitidas pelo composer.json e reescreve o composer.lock.
 
-## Learning Laravel
+2. Crie o arquivo .env a partir do .env.example:
+cp .env.example .env
+No Windows (PowerShell), use copy .env.example .env.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+ou apenas abra o vs code e copie o .env.example e cole mudando o nome para .env
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+3. Gere a chave da aplicação:
+php artisan key:generate
 
-## Laravel Sponsors
+4. Crie o banco de dados no MySQL:
+CREATE DATABASE fitly CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+ou abra o workbench e crie o schema com o nome da DATABASE
 
-### Premium Partners
+5. Configure a conexão com o MySQL no .env:
+O .env.example vem com DB_CONNECTION=sqlite, então altere o bloco de banco de dados para:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=fitly
+DB_USERNAME=root
+DB_PASSWORD=
 
-## Contributing
+Ajuste DB_USERNAME e DB_PASSWORD para o usuário e a senha do seu MySQL.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+6. Rode as migrations com os seeders:
+php artisan migrate --seed
 
-## Code of Conduct
+Isso cria as tabelas e popula o banco com o administrador, os 3 planos e 20 alunos de exemplo (veja Acesso inicial). Para recriar tudo do zero, use php artisan migrate:fresh --seed.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+7. Instale e compile os assets do front-end:
+npm install
+npm run build
 
-## Security Vulnerabilities
+8. Inicie o servidor:
+php artisan serve
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Acesse http://localhost:8000 e entre com o usuário administrador.
+_____________________________________________________________________________________________________________________________________________________________________
+ACESSO INICIAL
 
-## License
+O seeder cria um administrador, 3 planos e 20 alunos de exemplo:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Perfil E-mail Senha
+Admin admin@fitly.com 12345678
+
+
+Novos usuários criados pela tela de cadastro recebem o perfil aluno por padrão.
+
+Planos criados pelo seeder:
+
+Plano Preço Duração
+Plano Básico R$ 49,90 30 dias
+Plano Intermediário R$ 79,90 30 dias
+Plano Premium R$ 119,90 30 dias
+_____________________________________________________________________________________________________________________________________________________________________
+PERMISSÕES(GATES E POLICIES)
+
+O campo role da tabela users define o perfil (admin ou aluno).
+
+Administrador (admin) tem acesso total: vê o dashboard com todas as métricas, lista e visualiza planos, cria, edita e exclui planos e alunos, lista alunos e acessa a ficha e o PDF de qualquer aluno.
+
+Aluno (aluno) tem acesso limitado:
+
+Vê o dashboard, mas sem as métricas de alunos e usuários.
+Lista e visualiza os planos, sem poder criar, editar ou excluir.
+Não lista, cria, edita nem exclui alunos.
+Vê a ficha e o PDF de um aluno apenas se o e-mail do aluno for o mesmo do seu usuário.
+
+Onde estão definidas:
+
+app/Policies/AlunoPolicy.php e app/Policies/PlanoPolicy.php
+Gates admin e ver-metricas-usuarios em app/Providers/AppServiceProvider.php
+Middlewares CheckIsLogged e CheckIsNotLogged (aliases em bootstrap/app.php) controlam rotas privadas e públicas.
+_____________________________________________________________________________________________________________________________________________________________________
+COMO CRIAR POLICIES E GATES
+
+Policies (geradas pelo Artisan, já com os métodos CRUD do model):
+
+php artisan make:policy AlunoPolicy --model=Aluno
+php artisan make:policy PlanoPolicy --model=Plano
+
+Depois, registre cada policy no método boot() do AppServiceProvider:
+
+php
+Gate::policy(Aluno::class, AlunoPolicy::class);
+Gate::policy(Plano::class, PlanoPolicy::class);
+
+Gates não têm comando Artisan: são definidos diretamente no boot() do AppServiceProvider:
+
+php
+Gate::define('admin', fn (User $user): bool => $user->isAdmin());
+
+Gate::define('ver-metricas-usuarios', fn (User $user): bool => $user->isAdmin());
+
+Uso:
+
+php
+// Controller (policy)
+$this->authorize('update', $aluno);
+
+// Controller / qualquer lugar (gate)
+Gate::allows('ver-metricas-usuarios');
+blade
+{{-- View --}}
+@can('viewAny', App\Models\Aluno::class)
+    ...
+@endcan
+_____________________________________________________________________________________________________________________________________________________________________
+ROTAS PÚBLICAS (apenas visitantes)
+GET /login: formulário de login
+POST /login: autenticar
+GET /cadastro: formulário de cadastro
+POST /cadastro: criar conta
+
+ROTAS PRIVADAS (usuários autenticados)
+POST /logout: sair
+GET / e GET /dashboard: dashboard
+GET /planos: listar planos
+GET /planos/cadastrar: formulário de novo plano
+POST /planos/cadastrar: salvar plano
+GET /planos/{id}: detalhes do plano
+GET /planos/{id}/editar: formulário de edição do plano
+POST /planos/{id}/editar: atualizar plano
+POST /planos/{id}/excluir: excluir plano
+GET /alunos: listar alunos
+GET /alunos/cadastrar: formulário de novo aluno
+POST /alunos/cadastrar: salvar aluno
+GET /alunos/{id}: detalhes do aluno
+GET /alunos/{id}/pdf: baixar ficha em PDF
+GET /alunos/{id}/editar: formulário de edição do aluno
+POST /alunos/{id}/editar: atualizar aluno
+POST /alunos/{id}/excluir: excluir aluno (soft delete)
+
+Nas rotas de alunos, {id} é o ID criptografado (Crypt::encrypt), gerado pelo serviço App\Services\Operations.
+_____________________________________________________________________________________________________________________________________________________________________
+BANCO DE DADOS
+
+O banco possui três tabelas principais:
+
+users: guarda os usuários do sistema, com id, name, email (único), password e role (padrão aluno, podendo ser admin), além dos campos padrão do Laravel.
+
+planos: guarda os planos da academia, com id, nome, descricao (opcional), preco (decimal 10,2), duracao_dias, status (padrão ativo) e os timestamps.
+
+alunos: guarda os alunos, com id, nome, email (único), telefone, data_nascimento, objetivo, plano_id (chave estrangeira para planos.id), os timestamps e deleted_at para o soft delete.
+
+Relacionamento: um Plano tem muitos Aluno, e um Aluno pertence a um Plano. A chave estrangeira plano_id usa restrictOnDelete, então um plano com alunos não pode ser removido.
+_____________________________________________________________________________________________________________________________________________________________________
+SOLUÇÃO DE PROBLEMAS
+
+Vite manifest not found at: public/build/manifest.json Os assets ainda não foram compilados. Rode npm install e depois npm run build (ou deixe npm run dev ativo).
+
+Acesso negado (403) ao abrir alunos Apenas administradores listam, criam, editam e excluem alunos. Entre com admin@fitly.com.
+
+Links de alunos deixam de funcionar após trocar o APP_KEY Os IDs nas URLs são criptografados com a chave da aplicação; trocá-la invalida links antigos.
